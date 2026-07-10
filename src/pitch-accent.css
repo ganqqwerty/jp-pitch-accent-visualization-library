@@ -1,0 +1,46 @@
+.pitch-accent {
+  --pitch-char-fill: #000000;
+  --pitch-particle-fill: #babac4;
+  --pitch-line-stroke: #b2b0d6;
+  --pitch-label-background-fill: #e5e5eb;
+  --pitch-label-fill: #77758e;
+  display: block;
+  max-width: 100%;
+  height: 33px;
+  overflow: hidden;
+  vertical-align: baseline;
+}
+
+.pitch-accent--dark,
+:root[data-theme="dark"] .pitch-accent:not(.pitch-accent--light) {
+  --pitch-char-fill: #f8f7ff;
+  --pitch-particle-fill: #a8a4bd;
+  --pitch-line-stroke: #cbc7ff;
+  --pitch-label-background-fill: #d9d6f3;
+  --pitch-label-fill: #28263a;
+}
+
+.pitch-char,
+.pitch-particle,
+.pitch-label {
+  font-family: Avenir, "Helvetica Neue", "Noto Sans", "Noto Sans CJK JP", Helvetica, Arial, sans-serif;
+  font-size: 18px;
+  text-anchor: middle;
+  alignment-baseline: central;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+.pitch-char { fill: var(--pitch-char-fill); }
+.pitch-particle { fill: var(--pitch-particle-fill); }
+
+.pitch-line {
+  stroke: var(--pitch-line-stroke);
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pitch-label-background { fill: var(--pitch-label-background-fill); }
+.pitch-label { fill: var(--pitch-label-fill); }

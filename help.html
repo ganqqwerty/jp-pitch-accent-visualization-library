@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pitch Accent Verification Catalogue</title>
+    <link rel="stylesheet" href="./app.css" />
+  </head>
+  <body>
+    <header class="site-header"><a href="./index.html">Pitch Accent SVG</a><div class="header-actions"><nav><a href="./index.html">Library demo</a><a href="https://www.kanshudo.com/howto/pitch">Kanshudo reference</a></nav><button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">☾</button></div></header>
+    <main>
+      <p class="eyebrow">Human verification catalogue</p>
+      <h1>100 pitch-accent examples</h1>
+      <p class="intro">Each card exposes the exact LH data passed to the library. The Japanese examples are transcribed from Kanshudo’s guide; the final set demonstrates that this renderer accepts any binary contour, not only Tokyo patterns.</p>
+      <div class="help-toolbar"><label>Find a word, reading or contour<br /><input id="filter" type="search" placeholder="e.g. はし, LHL, accent 2" /></label><strong id="example-count"></strong></div>
+      <section id="example-grid" class="example-grid" aria-live="polite"></section>
+    </main>
+    <script type="module" src="./theme.js"></script>
+    <script type="module" src="./examples.js"></script>
+  </body>
+</html>

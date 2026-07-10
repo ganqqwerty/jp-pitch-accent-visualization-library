@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pitch Accent SVG</title>
+    <link rel="stylesheet" href="./app.css" />
+  </head>
+  <body>
+    <header class="site-header"><a href="./index.html">Pitch Accent SVG</a><div class="header-actions"><nav><a href="./help.html">100-word help page</a><a href="https://www.kanshudo.com/howto/pitch">Kanshudo reference</a></nav><button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">☾</button></div></header>
+    <main>
+      <p class="eyebrow">Reusable browser library</p>
+      <h1>Kanshudo-shaped pitch accent diagrams</h1>
+      <p class="intro">Mark one <code>L</code> or <code>H</code> for every mora and render a real SVG diagram. The line geometry, sizing, colour, label and rounded transitions match Kanshudo’s pitch-accent guide.</p>
+      <section class="panel">
+        <p class="eyebrow">Reference patterns, rendered by this library</p>
+        <div id="reference-demos" class="demo-list"></div>
+        <p class="reference-note">These examples are direct Kanshudo guide patterns: 平板 じかん (LHH → H), 頭高 てんき (HLL → L), 中高 ひとり (LHL → L), and 尾高 あいて (LHH → L).</p>
+      </section>
+      <section class="panel">
+        <p class="eyebrow">Theme and line customization</p>
+        <div id="custom-demos" class="demo-list"></div>
+        <p class="reference-note">Theme can follow the page, force light or dark on a single SVG, or use custom CSS variable values. Line parameters can override stroke, stroke width, caps, joins, dashes and geometry.</p>
+      </section>
+      <section class="panel">
+        <p class="eyebrow">Developer API</p>
+        <pre><code>import { createPitchAccent } from "./src/pitch-accent.js";
+
+const diagram = createPitchAccent({
+  reading: "ひとり", // one entry per Japanese mora
+  pitch: "LHL",      // L/H notation; one value per mora
+  tailPitch: "L",    // optional pitch after the word
+  accent: 2,          // optional Kanshudo-style grey label
+  theme: "dark",      // "light", "dark", or a custom theme object
+  lineParams: {
+    stroke: "#ff7a59",
+    strokeWidth: 4,
+    strokeLinecap: "square",
+    strokeLinejoin: "miter"
+  },
+  geometry: {
+    highY: 5,
+    lowY: 28
+  }
+});
+
+document.querySelector("#target").append(diagram);</code></pre>
+        <p><code>tailPitch</code> is the endpoint after the final mora. Use it to reproduce Kanshudo’s contextual ending: heiban ends high; other standard word patterns end low. Omit it when no post-word pitch needs to be shown.</p>
+      </section>
+    </main>
+    <script type="module" src="./theme.js"></script>
+    <script type="module">
+      import { referenceExamples, renderPitch } from "./examples.js";
+      const root = document.querySelector("#reference-demos");
+      ["時間", "天気", "一人", "相手"].map((word) => referenceExamples.find((example) => example.word === word)).forEach((example) => {
+        const item = document.createElement("div");
+        item.className = "demo-item";
+        const title = document.createElement("strong");
+        title.textContent = `${example.word} · ${example.reading}`;
+        const host = document.createElement("div");
+        const text = document.createElement("p");
+        text.textContent = `${example.pitch} → ${example.tailPitch}`;
+        renderPitch(host, example, { accent: example.accent });
+        item.append(title, host, text); root.append(item);
+      });
+      const customRoot = document.querySelector("#custom-demos");
+      const customExample = referenceExamples.find((example) => example.word === "一人");
+      [
+        { title: "Forced dark theme", className: "demo-item demo-item-dark", options: { theme: "dark" } },
+        { title: "Thicker custom line", className: "demo-item", options: { lineParams: { stroke: "#ff7a59", strokeWidth: 4, strokeLinecap: "square", strokeLinejoin: "miter" }, geometry: { highY: 5, lowY: 28 } } },
+        { title: "Custom theme object", className: "demo-item", options: { theme: { lineStroke: "#118060", labelBackgroundFill: "#d9f7ec", labelFill: "#14533f" } } }
+      ].forEach(({ title: label, className, options }) => {
+        const item = document.createElement("div");
+        item.className = className;
+        const title = document.createElement("strong");
+        title.textContent = label;
+        const host = document.createElement("div");
+        const text = document.createElement("p");
+        text.textContent = customExample.pitch + " → " + customExample.tailPitch;
+        renderPitch(host, customExample, { accent: customExample.accent, ...options });
+        item.append(title, host, text); customRoot.append(item);
+      });
+    </script>
+  </body>
+</html>

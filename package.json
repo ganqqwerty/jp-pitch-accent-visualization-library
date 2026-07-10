@@ -1,0 +1,51 @@
+{
+  "name": "jp-pitch-accent-visualization-library",
+  "version": "0.1.0",
+  "description": "Kanshudo-style Japanese pitch accent SVG renderer with LH notation, themes, and TypeScript support.",
+  "license": "MIT",
+  "keywords": [
+    "japanese",
+    "pitch-accent",
+    "pitch",
+    "accent",
+    "kana",
+    "svg",
+    "linguistics",
+    "react",
+    "angular",
+    "jquery"
+  ],
+  "type": "module",
+  "main": "./src/pitch-accent.js",
+  "types": "./src/pitch-accent.d.ts",
+  "style": "./src/pitch-accent.css",
+  "exports": {
+    ".": {
+      "types": "./src/pitch-accent.d.ts",
+      "import": "./src/pitch-accent.js"
+    },
+    "./jquery": {
+      "types": "./integrations/jquery.d.ts",
+      "import": "./integrations/jquery.js"
+    },
+    "./style.css": "./src/pitch-accent.css"
+  },
+  "files": [
+    "src/",
+    "integrations/",
+    "docs/",
+    "README.md"
+  ],
+  "sideEffects": [
+    "./src/pitch-accent.css"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "verify": "npm test && npm run typecheck",
+    "serve": "python3 -m http.server 4173"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
