@@ -1,2 +1,4 @@
 .codegraph/
 node_modules/
+.npmrc
+.npmrc.local
