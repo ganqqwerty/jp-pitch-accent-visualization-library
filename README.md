@@ -19,6 +19,12 @@ document.body.append(createPitchAccent({
     strokeLinecap: "square",
     strokeLinejoin: "miter"
   },
+  fontParams: {
+    fontFamily: "\"Hiragino Sans\", \"Noto Sans JP\", sans-serif",
+    fontSize: 20,
+    fontWeight: 600,
+    labelFontSize: "15px"
+  },
   geometry: {
     highY: 5,
     lowY: 28
@@ -32,7 +38,21 @@ Customization:
 
 - `theme`: omit it to inherit the page theme, pass `"light"` or `"dark"` to force a diagram theme, or pass an object with `lineStroke`, `textFill`, `particleFill`, `labelBackgroundFill`, and `labelFill`.
 - `lineParams`: optional SVG line attributes: `stroke`, `strokeWidth`, `strokeLinecap`, `strokeLinejoin`, `strokeOpacity`, `strokeDasharray`, `strokeDashoffset`, and `fill`.
+- `fontParams`: optional text styling values: `fontFamily`, `fontSize`, `fontWeight`, `fontStyle`, `letterSpacing`, `particleFontSize`, `particleFontWeight`, `labelFontSize`, and `labelFontWeight`.
 - `geometry`: optional graph-shape overrides such as `highY`, `lowY`, `moraWidth`, `lineStart`, `normalEndInset`, and `transitionEndInset`.
+
+Font parameters are implemented as CSS variables. Override them globally when a whole app should use the same typography:
+
+```css
+:root {
+  --pitch-font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --pitch-font-size: 20px;
+  --pitch-font-weight: 600;
+  --pitch-label-font-size: 15px;
+}
+```
+
+If you change font size significantly, also review `geometry` values such as `height`, `textY`, `labelY`, `highY`, and `lowY`. The default geometry stays Kanshudo-compatible.
 
 The root demo recreates the four reference types and `help.html` provides a searchable 100 example human-verification page, including deliberately arbitrary LH contours. Both pages support light and dark themes.
 

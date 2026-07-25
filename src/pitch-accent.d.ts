@@ -39,6 +39,18 @@ export interface PitchAccentLineParams {
   fill?: string;
 }
 
+export interface PitchAccentFontParams {
+  fontFamily?: string;
+  fontSize?: number | string;
+  fontWeight?: number | string;
+  fontStyle?: string;
+  letterSpacing?: number | string;
+  particleFontSize?: number | string;
+  particleFontWeight?: number | string;
+  labelFontSize?: number | string;
+  labelFontWeight?: number | string;
+}
+
 export interface CreatePitchAccentOptions {
   reading: PitchReading;
   pitch: PitchPattern;
@@ -49,6 +61,7 @@ export interface CreatePitchAccentOptions {
   geometry?: PitchAccentGeometry;
   lineParams?: PitchAccentLineParams;
   theme?: PitchAccentThemeName | PitchAccentTheme;
+  fontParams?: PitchAccentFontParams;
 }
 
 export interface AccentPitch {

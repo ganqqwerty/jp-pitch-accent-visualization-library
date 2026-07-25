@@ -23,6 +23,11 @@
         <p class="reference-note">Theme can follow the page, force light or dark on a single SVG, or use custom CSS variable values. Line parameters can override stroke, stroke width, caps, joins, dashes and geometry.</p>
       </section>
       <section class="panel">
+        <p class="eyebrow">Font personalization</p>
+        <div id="font-demos" class="demo-list"></div>
+        <p class="reference-note">Font choices are CSS variables under the hood. Use <code>fontParams</code> for a single diagram, or set <code>--pitch-font-family</code> and <code>--pitch-font-size</code> globally in your app stylesheet.</p>
+      </section>
+      <section class="panel">
         <p class="eyebrow">Developer API</p>
         <pre><code>import { createPitchAccent } from "./src/pitch-accent.js";
 
@@ -37,6 +42,12 @@ const diagram = createPitchAccent({
     strokeWidth: 4,
     strokeLinecap: "square",
     strokeLinejoin: "miter"
+  },
+  fontParams: {
+    fontFamily: "\"Hiragino Sans\", \"Noto Sans JP\", sans-serif",
+    fontSize: 20,
+    fontWeight: 600,
+    labelFontSize: "15px"
   },
   geometry: {
     highY: 5,
@@ -79,6 +90,25 @@ document.querySelector("#target").append(diagram);</code></pre>
         text.textContent = customExample.pitch + " → " + customExample.tailPitch;
         renderPitch(host, customExample, { accent: customExample.accent, ...options });
         item.append(title, host, text); customRoot.append(item);
+      });
+      const fontRoot = document.querySelector("#font-demos");
+      const fontExample = referenceExamples.find((example) => example.word === "工場");
+      [
+        { title: "Kanshudo default", note: "18px Avenir/Noto stack", options: {} },
+        { title: "Mincho serif", note: "19px Japanese serif fallback", options: { fontParams: { fontFamily: "\"Hiragino Mincho ProN\", \"Yu Mincho\", \"Noto Serif CJK JP\", serif", fontSize: 19, fontWeight: 500 } } },
+        { title: "Bold system UI", note: "17px bold sans", options: { fontParams: { fontFamily: "-apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif", fontSize: 17, fontWeight: 700, labelFontWeight: 800 }, lineParams: { strokeWidth: 3 } } },
+        { title: "Large study card", note: "22px with taller graph", options: { fontParams: { fontSize: 22, fontWeight: 600, labelFontSize: 16, labelFontWeight: 700 }, geometry: { height: 40, textY: 21, labelY: 21, highY: 4, lowY: 35, labelRx: 11, labelRy: 11, labelWidth: 32 }, lineParams: { strokeWidth: 3 } } },
+        { title: "Compact kana", note: "15px with tighter cells", options: { fontParams: { fontSize: 15, labelFontSize: 13 }, geometry: { moraWidth: 21, textX: 11, textY: 16, height: 30, highY: 4, lowY: 27, normalEndInset: 8, transitionEndInset: 10, labelWidth: 24, labelXOffset: 13, labelY: 16, labelRx: 9, labelRy: 9 } } }
+      ].forEach(({ title: label, note, options }) => {
+        const item = document.createElement("div");
+        item.className = "demo-item";
+        const title = document.createElement("strong");
+        title.textContent = label;
+        const host = document.createElement("div");
+        const text = document.createElement("p");
+        text.textContent = note;
+        renderPitch(host, fontExample, { accent: fontExample.accent, ...options });
+        item.append(title, host, text); fontRoot.append(item);
       });
     </script>
   </body>

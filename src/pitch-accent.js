@@ -49,6 +49,20 @@ const THEME_VARIABLES = Object.freeze({
   labelFill: "--pitch-label-fill"
 });
 
+const FONT_PARAM_VARIABLES = Object.freeze({
+  fontFamily: "--pitch-font-family",
+  fontSize: "--pitch-font-size",
+  fontWeight: "--pitch-font-weight",
+  fontStyle: "--pitch-font-style",
+  letterSpacing: "--pitch-letter-spacing",
+  particleFontSize: "--pitch-particle-font-size",
+  particleFontWeight: "--pitch-particle-font-weight",
+  labelFontSize: "--pitch-label-font-size",
+  labelFontWeight: "--pitch-label-font-weight"
+});
+
+const LENGTH_FONT_PARAMS = new Set(["fontSize", "letterSpacing", "particleFontSize", "labelFontSize"]);
+
 const LINE_PARAM_ATTRIBUTES = Object.freeze({
   stroke: "stroke",
   strokeWidth: "stroke-width",
@@ -85,11 +99,26 @@ function themeClass(theme) {
 }
 
 function themeStyle(theme) {
-  if (!theme || typeof theme !== "object") return "";
-  return Object.entries(THEME_VARIABLES)
-    .filter(([key]) => theme[key] !== undefined)
-    .map(([key, variable]) => `${variable}: ${theme[key]}`)
+  return theme && typeof theme === "object" ? variableStyle(theme, THEME_VARIABLES) : "";
+}
+
+function fontStyle(fontParams) {
+  return variableStyle(fontParams, FONT_PARAM_VARIABLES, (key, value) => {
+    if (LENGTH_FONT_PARAMS.has(key) && typeof value === "number") return `${value}px`;
+    return value;
+  });
+}
+
+function variableStyle(source, variables, transform = (key, value) => value) {
+  if (!source || typeof source !== "object") return "";
+  return Object.entries(variables)
+    .filter(([key]) => source[key] !== undefined)
+    .map(([key, variable]) => `${variable}: ${transform(key, source[key])}`)
     .join("; ");
+}
+
+function combineStyles(...styles) {
+  return styles.filter(Boolean).join("; ");
 }
 
 function lineAttributes(lineParams = {}) {
@@ -170,7 +199,7 @@ export function pointsForPitch(pitch, tailPitch, geometry) {
 }
 
 /** Create a Kanshudo-compatible SVG pitch diagram. */
-export function createPitchAccent({ reading, pitch, tailPitch, accent, particle = "", ariaLabel, geometry, lineParams, theme } = {}) {
+export function createPitchAccent({ reading, pitch, tailPitch, accent, particle = "", ariaLabel, geometry, lineParams, theme, fontParams } = {}) {
   const graph = resolveGeometry(geometry);
   const moras = splitMoras(reading);
   const values = normalizePitch(pitch);
@@ -192,7 +221,7 @@ export function createPitchAccent({ reading, pitch, tailPitch, accent, particle 
     role: "img",
     "aria-label": ariaLabel ?? `${moras.join("")}: ${values}`
   };
-  const style = themeStyle(theme);
+  const style = combineStyles(themeStyle(theme), fontStyle(fontParams));
   if (style) svgAttributes.style = style;
   const svg = svgElement("svg", svgAttributes);
 

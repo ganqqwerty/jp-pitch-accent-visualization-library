@@ -28,6 +28,12 @@ const options: CreatePitchAccentOptions = {
   lineParams: {
     stroke: "#ff7a59",
     strokeWidth: 4
+  },
+  fontParams: {
+    fontFamily: "\"Hiragino Sans\", \"Noto Sans JP\", sans-serif",
+    fontSize: 20,
+    fontWeight: 600,
+    labelFontSize: "15px"
   }
 };
 
@@ -36,6 +42,74 @@ document.querySelector("#pitch")?.replaceChildren(svg);
 ```
 
 Run `npm run typecheck` in this repo to verify the declarations.
+
+## Fonts and sizes
+
+The default font settings reproduce the Kanshudo-style diagrams:
+
+```css
+--pitch-font-family: Avenir, "Helvetica Neue", "Noto Sans", "Noto Sans CJK JP", Helvetica, Arial, sans-serif;
+--pitch-font-size: 18px;
+--pitch-font-weight: 400;
+```
+
+Set CSS variables globally when every diagram should follow your design system:
+
+```css
+:root {
+  --pitch-font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --pitch-font-size: 20px;
+  --pitch-font-weight: 600;
+  --pitch-label-font-size: 15px;
+}
+```
+
+Use `fontParams` for a single diagram:
+
+```ts
+createPitchAccent({
+  reading: "こうじょう",
+  pitch: "LHHL",
+  tailPitch: "L",
+  accent: 3,
+  fontParams: {
+    fontFamily: "\"Hiragino Mincho ProN\", \"Yu Mincho\", serif",
+    fontSize: 19,
+    fontWeight: 500
+  }
+});
+```
+
+Useful presets:
+
+```ts
+const mincho = {
+  fontFamily: "\"Hiragino Mincho ProN\", \"Yu Mincho\", \"Noto Serif CJK JP\", serif",
+  fontSize: 19,
+  fontWeight: 500
+};
+
+const largeStudyCard = {
+  fontParams: {
+    fontSize: 22,
+    fontWeight: 600,
+    labelFontSize: 16,
+    labelFontWeight: 700
+  },
+  geometry: {
+    height: 40,
+    textY: 21,
+    labelY: 21,
+    highY: 4,
+    lowY: 35,
+    labelRx: 11,
+    labelRy: 11,
+    labelWidth: 32
+  }
+};
+```
+
+Changing font size does not automatically change graph geometry. For large or compact text, adjust `height`, `textY`, `labelY`, `highY`, and `lowY` deliberately so the line remains balanced around the glyphs.
 
 ## jQuery
 

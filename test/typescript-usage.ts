@@ -21,6 +21,12 @@ const baseOptions: CreatePitchAccentOptions = {
   geometry: {
     highY: 4,
     lowY: 29
+  },
+  fontParams: {
+    fontFamily: "\"Hiragino Sans\", \"Noto Sans JP\", sans-serif",
+    fontSize: 20,
+    fontWeight: 600,
+    labelFontSize: "15px"
   }
 };
 

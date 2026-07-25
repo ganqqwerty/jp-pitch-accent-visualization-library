@@ -4,6 +4,11 @@
   --pitch-line-stroke: #b2b0d6;
   --pitch-label-background-fill: #e5e5eb;
   --pitch-label-fill: #77758e;
+  --pitch-font-family: Avenir, "Helvetica Neue", "Noto Sans", "Noto Sans CJK JP", Helvetica, Arial, sans-serif;
+  --pitch-font-size: 18px;
+  --pitch-font-weight: 400;
+  --pitch-font-style: normal;
+  --pitch-letter-spacing: 0;
   display: block;
   max-width: 100%;
   height: 33px;
@@ -23,8 +28,11 @@
 .pitch-char,
 .pitch-particle,
 .pitch-label {
-  font-family: Avenir, "Helvetica Neue", "Noto Sans", "Noto Sans CJK JP", Helvetica, Arial, sans-serif;
-  font-size: 18px;
+  font-family: var(--pitch-font-family);
+  font-size: var(--pitch-font-size);
+  font-style: var(--pitch-font-style);
+  font-weight: var(--pitch-font-weight);
+  letter-spacing: var(--pitch-letter-spacing);
   text-anchor: middle;
   alignment-baseline: central;
   dominant-baseline: middle;
@@ -32,7 +40,11 @@
 }
 
 .pitch-char { fill: var(--pitch-char-fill); }
-.pitch-particle { fill: var(--pitch-particle-fill); }
+.pitch-particle {
+  fill: var(--pitch-particle-fill);
+  font-size: var(--pitch-particle-font-size, var(--pitch-font-size));
+  font-weight: var(--pitch-particle-font-weight, var(--pitch-font-weight));
+}
 
 .pitch-line {
   stroke: var(--pitch-line-stroke);
@@ -43,4 +55,8 @@
 }
 
 .pitch-label-background { fill: var(--pitch-label-background-fill); }
-.pitch-label { fill: var(--pitch-label-fill); }
+.pitch-label {
+  fill: var(--pitch-label-fill);
+  font-size: var(--pitch-label-font-size, var(--pitch-font-size));
+  font-weight: var(--pitch-label-font-weight, var(--pitch-font-weight));
+}

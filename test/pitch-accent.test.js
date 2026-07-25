@@ -109,6 +109,24 @@ test("supports custom theme variables", () => {
   assert.equal(svg.getAttribute("style"), "--pitch-line-stroke: #0057ff; --pitch-char-fill: #101010; --pitch-particle-fill: #babac4; --pitch-label-background-fill: #e5e5eb; --pitch-label-fill: #77758e");
 });
 
+test("supports custom font variables", () => {
+  const svg = withFakeDocument(() => createPitchAccent({
+    reading: "ひとり",
+    pitch: "LHL",
+    tailPitch: "L",
+    fontParams: {
+      fontFamily: "\"Hiragino Mincho ProN\", serif",
+      fontSize: 20,
+      fontWeight: 600,
+      letterSpacing: "0.02em",
+      particleFontSize: 16,
+      labelFontSize: "15px",
+      labelFontWeight: 700
+    }
+  }));
+  assert.equal(svg.getAttribute("style"), "--pitch-font-family: \"Hiragino Mincho ProN\", serif; --pitch-font-size: 20px; --pitch-font-weight: 600; --pitch-letter-spacing: 0.02em; --pitch-particle-font-size: 16px; --pitch-label-font-size: 15px; --pitch-label-font-weight: 700");
+});
+
 test("converts dictionary downstep notation to LH notation", () => {
   assert.deepEqual(fromAccent("じかん", 0), { pitch: "LHH", tailPitch: "H" });
   assert.deepEqual(fromAccent("ひとつ", 2), { pitch: "LHL", tailPitch: "L" });
