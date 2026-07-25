@@ -2,6 +2,9 @@
 
 A zero-dependency SVG renderer for binary Japanese pitch accent. It recreates the measurements and SVG line construction used in the [Kanshudo pitch-accent guide](https://www.kanshudo.com/howto/pitch): 33px-tall diagrams, 24px mora spacing, y=3/y=30 pitch levels, and rounded 2.5px lavender transitions.
 
+- Demo/docs site: https://iuriikatkov.github.io/jp-pitch-accent-visualization-library/
+- Repository: https://github.com/iuriikatkov/jp-pitch-accent-visualization-library
+
 Run `npm run verify`, then `npm run serve` and open `http://localhost:4173/`.
 
 ```js

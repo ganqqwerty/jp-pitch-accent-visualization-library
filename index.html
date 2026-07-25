@@ -3,112 +3,376 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pitch Accent SVG</title>
+    <title>Japanese Pitch Accent SVG</title>
+    <meta
+      name="description"
+      content="A zero-dependency Kanshudo-style Japanese pitch-accent SVG renderer for LH notation, with themes, font controls and framework examples."
+    />
     <link rel="stylesheet" href="./app.css" />
   </head>
   <body>
-    <header class="site-header"><a href="./index.html">Pitch Accent SVG</a><div class="header-actions"><nav><a href="./help.html">100-word help page</a><a href="https://www.kanshudo.com/howto/pitch">Kanshudo reference</a></nav><button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">☾</button></div></header>
-    <main>
-      <p class="eyebrow">Reusable browser library</p>
-      <h1>Kanshudo-shaped pitch accent diagrams</h1>
-      <p class="intro">Mark one <code>L</code> or <code>H</code> for every mora and render a real SVG diagram. The line geometry, sizing, colour, label and rounded transitions match Kanshudo’s pitch-accent guide.</p>
-      <section class="panel">
-        <p class="eyebrow">Reference patterns, rendered by this library</p>
-        <div id="reference-demos" class="demo-list"></div>
-        <p class="reference-note">These examples are direct Kanshudo guide patterns: 平板 じかん (LHH → H), 頭高 てんき (HLL → L), 中高 ひとり (LHL → L), and 尾高 あいて (LHH → L).</p>
-      </section>
-      <section class="panel">
-        <p class="eyebrow">Theme and line customization</p>
-        <div id="custom-demos" class="demo-list"></div>
-        <p class="reference-note">Theme can follow the page, force light or dark on a single SVG, or use custom CSS variable values. Line parameters can override stroke, stroke width, caps, joins, dashes and geometry.</p>
-      </section>
-      <section class="panel">
-        <p class="eyebrow">Font personalization</p>
-        <div id="font-demos" class="demo-list"></div>
-        <p class="reference-note">Font choices are CSS variables under the hood. Use <code>fontParams</code> for a single diagram, or set <code>--pitch-font-family</code> and <code>--pitch-font-size</code> globally in your app stylesheet.</p>
-      </section>
-      <section class="panel">
-        <p class="eyebrow">Developer API</p>
-        <pre><code>import { createPitchAccent } from "./src/pitch-accent.js";
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="Pitch Accent SVG home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Pitch Accent SVG</span>
+      </a>
+      <div class="header-actions">
+        <nav aria-label="Primary navigation">
+          <a href="#install">Install</a>
+          <a href="#usage">Usage</a>
+          <a href="./help.html">100 examples</a>
+          <a href="https://github.com/iuriikatkov/jp-pitch-accent-visualization-library">GitHub</a>
+        </nav>
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">☾</button>
+      </div>
+    </header>
 
-const diagram = createPitchAccent({
-  reading: "ひとり", // one entry per Japanese mora
-  pitch: "LHL",      // L/H notation; one value per mora
-  tailPitch: "L",    // optional pitch after the word
-  accent: 2,          // optional Kanshudo-style grey label
-  theme: "dark",      // "light", "dark", or a custom theme object
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Reusable browser library</p>
+          <h1>Kanshudo-shaped pitch accent diagrams from simple LH notation.</h1>
+          <p class="intro">
+            Mark each mora as <code>L</code> or <code>H</code> and render a real SVG diagram with Kanshudo-compatible
+            line geometry. Use the default look for reference material, or tune theme, line and font parameters for
+            your own app.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#install">Install from npm</a>
+            <a class="button" href="https://github.com/iuriikatkov/jp-pitch-accent-visualization-library">View GitHub repo</a>
+            <a class="button button-subtle" href="./help.html">Open 100-word verification page</a>
+          </div>
+        </div>
+        <aside class="hero-card" aria-label="Live rendered pitch accent examples">
+          <div class="hero-card-topline">
+            <span>Live SVG output</span>
+            <span class="status-pill">No static SVGs</span>
+          </div>
+          <div id="hero-demos" class="hero-demos"></div>
+          <p>
+            These diagrams are generated on page load by the package API. The input is only kana, LH notation and the
+            optional post-word tail pitch.
+          </p>
+        </aside>
+      </section>
+
+      <section class="quick-stats" aria-label="Library summary">
+        <div>
+          <strong>0 dependencies</strong>
+          <span>Plain browser SVG, no renderer lock-in.</span>
+        </div>
+        <div>
+          <strong>Typed API</strong>
+          <span>TypeScript declarations ship with the package.</span>
+        </div>
+        <div>
+          <strong>Framework-ready</strong>
+          <span>Vanilla JS, jQuery, React and Angular usage documented.</span>
+        </div>
+      </section>
+
+      <section id="install" class="panel panel-grid">
+        <div>
+          <p class="eyebrow">Installation</p>
+          <h2>Install the package and stylesheet</h2>
+          <p>
+            Import the SVG factory from the package entrypoint. The stylesheet defines the default Kanshudo-like
+            typography and exposes CSS variables for global personalization.
+          </p>
+        </div>
+        <div class="code-stack">
+          <pre><code>npm install jp-pitch-accent-visualization-library</code></pre>
+          <pre><code>import { createPitchAccent } from "jp-pitch-accent-visualization-library";
+import "jp-pitch-accent-visualization-library/style.css";</code></pre>
+        </div>
+      </section>
+
+      <section id="usage" class="panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Quick start</p>
+            <h2>Render a word from mora-level LH notation</h2>
+          </div>
+          <a href="https://github.com/iuriikatkov/jp-pitch-accent-visualization-library/blob/main/docs/integrations.md">Framework examples</a>
+        </div>
+        <div class="usage-grid">
+          <div>
+            <pre><code>const diagram = createPitchAccent({
+  reading: "ひとり",
+  pitch: "LHL",
+  tailPitch: "L",
+  accent: 2
+});
+
+document.querySelector("#target").append(diagram);</code></pre>
+          </div>
+          <div class="usage-notes">
+            <p><code>reading</code> is a string or array with one entry per Japanese mora.</p>
+            <p><code>pitch</code> is the contour: one <code>L</code> or <code>H</code> per mora.</p>
+            <p><code>tailPitch</code> draws the ending after the word, matching Kanshudo’s post-word pitch convention.</p>
+            <p><code>accent</code> is optional and renders the grey accent label.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Use it anywhere</p>
+            <h2>Small integration patterns for common stacks</h2>
+          </div>
+          <a href="https://github.com/iuriikatkov/jp-pitch-accent-visualization-library/blob/main/docs/integrations.md">Detailed integration guide</a>
+        </div>
+        <div class="integration-grid">
+          <article class="integration-card">
+            <strong>Vanilla DOM</strong>
+            <pre><code>target.append(createPitchAccent({
+  reading: "じかん",
+  pitch: "LHH",
+  tailPitch: "H"
+}));</code></pre>
+          </article>
+          <article class="integration-card">
+            <strong>React</strong>
+            <pre><code>useEffect(() => {
+  ref.current.replaceChildren(
+    createPitchAccent(props)
+  );
+}, [props]);</code></pre>
+          </article>
+          <article class="integration-card">
+            <strong>Angular</strong>
+            <pre><code>ngAfterViewInit() {
+  this.host.nativeElement.append(
+    createPitchAccent(this.options)
+  );
+}</code></pre>
+          </article>
+          <article class="integration-card">
+            <strong>jQuery</strong>
+            <pre><code>installPitchAccentPlugin($);
+
+$("#word").pitchAccent({
+  reading: "てんき",
+  pitch: "HLL"
+});</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel">
+        <p class="eyebrow">Kanshudo source-of-truth patterns</p>
+        <h2>Reference diagrams rendered by the library</h2>
+        <div id="reference-demos" class="demo-list"></div>
+        <p class="reference-note">
+          These examples mirror the Kanshudo guide patterns: 平板 じかん (LHH → H), 頭高 てんき (HLL → L),
+          中高 ひとり (LHL → L), and 尾高 あいて (LHH → L).
+        </p>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Customization</p>
+            <h2>Theme, line, geometry and font controls</h2>
+          </div>
+          <a href="https://github.com/iuriikatkov/jp-pitch-accent-visualization-library#readme">Full API summary</a>
+        </div>
+        <div class="customization-layout">
+          <div id="custom-demos" class="demo-list compact-demo-list"></div>
+          <pre><code>createPitchAccent({
+  reading: "こうじょう",
+  pitch: "LHHH",
+  tailPitch: "L",
+  theme: "dark",
   lineParams: {
     stroke: "#ff7a59",
     strokeWidth: 4,
-    strokeLinecap: "square",
-    strokeLinejoin: "miter"
+    strokeLinecap: "square"
   },
   fontParams: {
     fontFamily: "\"Hiragino Sans\", \"Noto Sans JP\", sans-serif",
     fontSize: 20,
     fontWeight: 600,
     labelFontSize: "15px"
-  },
-  geometry: {
-    highY: 5,
-    lowY: 28
   }
-});
+});</code></pre>
+        </div>
+        <p class="reference-note">
+          Use per-diagram parameters for one-off diagrams, or set CSS variables such as
+          <code>--pitch-font-family</code>, <code>--pitch-font-size</code> and <code>--pitch-line-stroke</code>
+          globally in your app.
+        </p>
+      </section>
 
-document.querySelector("#target").append(diagram);</code></pre>
-        <p><code>tailPitch</code> is the endpoint after the final mora. Use it to reproduce Kanshudo’s contextual ending: heiban ends high; other standard word patterns end low. Omit it when no post-word pitch needs to be shown.</p>
+      <section class="panel">
+        <p class="eyebrow">Font personalization</p>
+        <h2>Match the host page, a study card, or a Japanese font stack</h2>
+        <div id="font-demos" class="demo-list"></div>
+      </section>
+
+      <section class="panel panel-grid">
+        <div>
+          <p class="eyebrow">Human verification</p>
+          <h2>Review 100 examples, including arbitrary contours</h2>
+          <p>
+            The companion help page displays the exact LH data passed to the renderer. It includes Kanshudo-derived
+            Tokyo patterns plus deliberately arbitrary LH shapes, so reviewers can confirm the renderer is not limited
+            to standard Tokyo accent categories.
+          </p>
+        </div>
+        <div class="cta-card">
+          <span>Verification catalogue</span>
+          <strong>100 rendered words</strong>
+          <a class="button button-primary" href="./help.html">Open help page</a>
+        </div>
       </section>
     </main>
+
+    <footer class="site-footer">
+      <span>Japanese Pitch Accent SVG</span>
+      <a href="https://github.com/iuriikatkov/jp-pitch-accent-visualization-library">GitHub repository</a>
+      <a href="https://www.kanshudo.com/howto/pitch">Kanshudo pitch guide</a>
+    </footer>
+
     <script type="module" src="./theme.js"></script>
     <script type="module">
       import { referenceExamples, renderPitch } from "./examples.js";
-      const root = document.querySelector("#reference-demos");
-      ["時間", "天気", "一人", "相手"].map((word) => referenceExamples.find((example) => example.word === word)).forEach((example) => {
-        const item = document.createElement("div");
-        item.className = "demo-item";
-        const title = document.createElement("strong");
-        title.textContent = `${example.word} · ${example.reading}`;
-        const host = document.createElement("div");
-        const text = document.createElement("p");
-        text.textContent = `${example.pitch} → ${example.tailPitch}`;
-        renderPitch(host, example, { accent: example.accent });
-        item.append(title, host, text); root.append(item);
-      });
-      const customRoot = document.querySelector("#custom-demos");
-      const customExample = referenceExamples.find((example) => example.word === "一人");
-      [
-        { title: "Forced dark theme", className: "demo-item demo-item-dark", options: { theme: "dark" } },
-        { title: "Thicker custom line", className: "demo-item", options: { lineParams: { stroke: "#ff7a59", strokeWidth: 4, strokeLinecap: "square", strokeLinejoin: "miter" }, geometry: { highY: 5, lowY: 28 } } },
-        { title: "Custom theme object", className: "demo-item", options: { theme: { lineStroke: "#118060", labelBackgroundFill: "#d9f7ec", labelFill: "#14533f" } } }
-      ].forEach(({ title: label, className, options }) => {
-        const item = document.createElement("div");
+
+      function exampleByWord(word) {
+        return referenceExamples.find((example) => example.word === word);
+      }
+
+      function appendDemo(root, example, titleText, noteText, options = {}, className = "demo-item") {
+        const item = document.createElement("article");
         item.className = className;
         const title = document.createElement("strong");
-        title.textContent = label;
+        title.textContent = titleText;
         const host = document.createElement("div");
         const text = document.createElement("p");
-        text.textContent = customExample.pitch + " → " + customExample.tailPitch;
-        renderPitch(host, customExample, { accent: customExample.accent, ...options });
-        item.append(title, host, text); customRoot.append(item);
+        text.textContent = noteText;
+        renderPitch(host, example, { accent: example.accent, ...options });
+        item.append(title, host, text);
+        root.append(item);
+      }
+
+      const heroRoot = document.querySelector("#hero-demos");
+      [
+        ["時間", "Heiban · LHH → H"],
+        ["天気", "Atamadaka · HLL → L"],
+        ["一人", "Nakadaka · LHL → L"]
+      ].forEach(([word, note]) => {
+        const example = exampleByWord(word);
+        appendDemo(heroRoot, example, `${example.word} · ${example.reading}`, note, {}, "hero-demo-item");
       });
+
+      const root = document.querySelector("#reference-demos");
+      [
+        ["時間", "Heiban"],
+        ["天気", "Atamadaka"],
+        ["一人", "Nakadaka"],
+        ["相手", "Odaka"]
+      ].forEach(([word, label]) => {
+        const example = exampleByWord(word);
+        appendDemo(root, example, `${label}: ${example.word} · ${example.reading}`, `${example.pitch} → ${example.tailPitch}`);
+      });
+
+      const customRoot = document.querySelector("#custom-demos");
+      const customExample = exampleByWord("一人");
+      [
+        {
+          title: "Forced dark theme",
+          note: "Theme override",
+          className: "demo-item demo-item-dark",
+          options: { theme: "dark" }
+        },
+        {
+          title: "Thicker custom line",
+          note: "Custom stroke",
+          options: {
+            lineParams: { stroke: "#ff7a59", strokeWidth: 4, strokeLinecap: "square", strokeLinejoin: "miter" },
+            geometry: { highY: 5, lowY: 28 }
+          }
+        },
+        {
+          title: "Custom palette",
+          note: "Theme object",
+          options: { theme: { lineStroke: "#118060", labelBackgroundFill: "#d9f7ec", labelFill: "#14533f" } }
+        }
+      ].forEach(({ title, note, options, className = "demo-item" }) => {
+        appendDemo(customRoot, customExample, title, `${note} · ${customExample.pitch} → ${customExample.tailPitch}`, options, className);
+      });
+
       const fontRoot = document.querySelector("#font-demos");
-      const fontExample = referenceExamples.find((example) => example.word === "工場");
+      const fontExample = exampleByWord("工場");
       [
         { title: "Kanshudo default", note: "18px Avenir/Noto stack", options: {} },
-        { title: "Mincho serif", note: "19px Japanese serif fallback", options: { fontParams: { fontFamily: "\"Hiragino Mincho ProN\", \"Yu Mincho\", \"Noto Serif CJK JP\", serif", fontSize: 19, fontWeight: 500 } } },
-        { title: "Bold system UI", note: "17px bold sans", options: { fontParams: { fontFamily: "-apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif", fontSize: 17, fontWeight: 700, labelFontWeight: 800 }, lineParams: { strokeWidth: 3 } } },
-        { title: "Large study card", note: "22px with taller graph", options: { fontParams: { fontSize: 22, fontWeight: 600, labelFontSize: 16, labelFontWeight: 700 }, geometry: { height: 40, textY: 21, labelY: 21, highY: 4, lowY: 35, labelRx: 11, labelRy: 11, labelWidth: 32 }, lineParams: { strokeWidth: 3 } } },
-        { title: "Compact kana", note: "15px with tighter cells", options: { fontParams: { fontSize: 15, labelFontSize: 13 }, geometry: { moraWidth: 21, textX: 11, textY: 16, height: 30, highY: 4, lowY: 27, normalEndInset: 8, transitionEndInset: 10, labelWidth: 24, labelXOffset: 13, labelY: 16, labelRx: 9, labelRy: 9 } } }
-      ].forEach(({ title: label, note, options }) => {
-        const item = document.createElement("div");
-        item.className = "demo-item";
-        const title = document.createElement("strong");
-        title.textContent = label;
-        const host = document.createElement("div");
-        const text = document.createElement("p");
-        text.textContent = note;
-        renderPitch(host, fontExample, { accent: fontExample.accent, ...options });
-        item.append(title, host, text); fontRoot.append(item);
+        {
+          title: "Mincho serif",
+          note: "19px Japanese serif fallback",
+          options: {
+            fontParams: {
+              fontFamily: "\"Hiragino Mincho ProN\", \"Yu Mincho\", \"Noto Serif CJK JP\", serif",
+              fontSize: 19,
+              fontWeight: 500
+            }
+          }
+        },
+        {
+          title: "Bold system UI",
+          note: "17px bold sans",
+          options: {
+            fontParams: {
+              fontFamily: "-apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+              fontSize: 17,
+              fontWeight: 700,
+              labelFontWeight: 800
+            },
+            lineParams: { strokeWidth: 3 }
+          }
+        },
+        {
+          title: "Large study card",
+          note: "22px with taller graph",
+          options: {
+            fontParams: { fontSize: 22, fontWeight: 600, labelFontSize: 16, labelFontWeight: 700 },
+            geometry: {
+              height: 40,
+              textY: 21,
+              labelY: 21,
+              highY: 4,
+              lowY: 35,
+              labelRx: 11,
+              labelRy: 11,
+              labelWidth: 32
+            },
+            lineParams: { strokeWidth: 3 }
+          }
+        },
+        {
+          title: "Compact kana",
+          note: "15px with tighter cells",
+          options: {
+            fontParams: { fontSize: 15, labelFontSize: 13 },
+            geometry: {
+              moraWidth: 21,
+              textX: 11,
+              textY: 16,
+              height: 30,
+              highY: 4,
+              lowY: 27,
+              normalEndInset: 8,
+              transitionEndInset: 10,
+              labelWidth: 24,
+              labelXOffset: 13,
+              labelY: 16,
+              labelRx: 9,
+              labelRy: 9
+            }
+          }
+        }
+      ].forEach(({ title, note, options }) => {
+        appendDemo(fontRoot, fontExample, title, note, options);
       });
     </script>
   </body>
