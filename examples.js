@@ -1,4 +1,4 @@
-import { createPitchAccent, fromAccent } from "./src/pitch-accent.js";
+import { createPitchAccent, expandPitchForReading, fromAccent, splitMoras } from "./src/pitch-accent.js";
 
 const $ = (selector) => document.querySelector(selector);
 const source = "Kanshudo pitch-accent guide";
@@ -46,21 +46,69 @@ export const referenceExamples = [
   { word: "arbitrary 9", reading: ["pu", "le", "na", "so"], pitch: "HLLH", tailPitch: "L", meaning: "custom contour", source: "arbitrary LH demonstration" }
 ];
 
+// These input comparisons use illustrative contours, separate from the reference words.
+export const inputExamples = [
+  { word: "Small kana", reading: "きゅう", pitch: "HL", meaning: "き and ゅ share the high pitch." },
+  { word: "Mora array", reading: ["きゅ", "う"], pitch: "HL", meaning: "The line drops at the same point as in きゅう." },
+  { word: "Dakuten", reading: "き\u3099ゅう", pitch: "HL", meaning: "き + U+3099 forms ぎ in one cell." },
+  { word: "Handakuten", reading: "は\u309Aん", pitch: "HL", meaning: "は + U+309A forms ぱ in one cell." },
+  { word: "Half-width", reading: "ｷﾞｭｳ", pitch: "HL", meaning: "ｷﾞ and ｭ share the high pitch." },
+  { word: "Particle", reading: "きゅう", particle: "か\u3099", pitch: "LH", tailPitch: "L", accent: 2,
+    meaning: "The particle が takes one grey cell after the drop." },
+  { word: "Custom line", reading: "きゅう", pitch: "HL", lineParams: { stroke: "#e56b43", strokeWidth: 4, strokeLinecap: "square", strokeLinejoin: "miter" },
+    meaning: "A 4px orange line with square ends." },
+  { word: "Extra height", reading: "きゅう", pitch: "HL", geometry: { height: 48, highY: 4, lowY: 44, textY: 25 },
+    fontParams: { fontSize: 22 }, meaning: "A 48px diagram with 22px kana." }
+];
+
 export function renderPitch(target, example, options = {}) {
   target.replaceChildren(createPitchAccent({ ...example, ...options, ariaLabel: `${example.word} (${example.reading}): ${example.pitch}` }));
 }
 
 function renderHelp() {
   const grid = $("#example-grid");
+  const inputGrid = $("#input-grid");
   const count = $("#example-count");
   const filter = $("#filter");
+  const searchable = text => splitMoras(text).join("").toLowerCase();
+  const searchText = new Map([...inputExamples, ...referenceExamples].map(example => [
+    example, searchable([
+      example.word, Array.isArray(example.reading) ? example.reading.join("") : example.reading,
+      example.pitch, example.meaning, example.particle,
+      example.accent === undefined ? "" : `accent ${example.accent}`
+    ].join(" "))
+  ]));
   const draw = () => {
-    const query = filter.value.trim().toLowerCase();
-    const visible = referenceExamples.filter((example) => [example.word, example.reading, example.pitch, example.meaning, example.accent].join(" ").toLowerCase().includes(query));
+    const query = searchable(filter.value.trim());
+    const matches = example => searchText.get(example).includes(query);
+    const inputs = inputExamples.filter(matches);
+    const visible = referenceExamples.filter(matches);
+    $("#input-examples").hidden = !inputs.length;
+    $("#reference-examples").hidden = !visible.length;
+    inputGrid.replaceChildren(...inputs.map(example => {
+      const card = document.createElement("article");
+      card.className = "example-card";
+      const heading = document.createElement("h3");
+      heading.textContent = example.word;
+      const input = document.createElement("code");
+      input.textContent = JSON.stringify(example.reading);
+      if (example.particle) input.textContent += " + " + JSON.stringify(example.particle);
+      const diagram = document.createElement("div");
+      renderPitch(diagram, example);
+      const detail = document.createElement("p");
+      detail.className = "details";
+      const expanded = expandPitchForReading(example.reading, example.pitch);
+      detail.textContent = example.pitch + " input · " + expanded.pitch + " on kana";
+      if (example.particle) detail.textContent += " + " + example.tailPitch + " on " + example.particle;
+      const note = document.createElement("p");
+      note.textContent = example.meaning;
+      card.append(heading, input, diagram, detail, note);
+      return card;
+    }));
     grid.replaceChildren(...visible.map((example) => {
       const card = document.createElement("article");
       card.className = "example-card";
-      const heading = document.createElement("h2");
+      const heading = document.createElement("h3");
       heading.textContent = example.word;
       const detail = document.createElement("p");
       detail.className = "details";
@@ -72,7 +120,7 @@ function renderHelp() {
       card.append(heading, diagram, detail, meaning);
       return card;
     }));
-    count.textContent = `${visible.length} of ${referenceExamples.length} examples`;
+    count.textContent = `${visible.length + inputs.length} of ${referenceExamples.length + inputExamples.length} examples`;
   };
   filter.addEventListener("input", draw);
   draw();

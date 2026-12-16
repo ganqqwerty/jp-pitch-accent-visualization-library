@@ -129,37 +129,56 @@ function lineAttributes(lineParams = {}) {
   return attributes;
 }
 
-/** Split kana into moras; small kana belong to the preceding mora while っ and ー remain moras. */
-export function splitMoras(reading) {
-  if (Array.isArray(reading)) return reading;
+function normalizeReading(text) {
+  // Limit compatibility folding to half-width kana. Preserve other user labels.
+  return String(text)
+    .replace(/[\uFF66-\uFF9F]+/gu, kana => kana.normalize("NFKC"))
+    .replace(/([\p{Script=Hiragana}\p{Script=Katakana}])([゛゜])/gu,
+      (_, kana, mark) => kana + (mark === "゛" ? "\u3099" : "\u309A"))
+    .normalize("NFC");
+}
+
+// Keep combining marks with their base even when Unicode has no composed form.
+function cells(text) {
+  return text.match(/\P{M}\p{M}*|\p{M}+/gu) ?? [];
+}
+
+// Each inner array holds the display cells that share one pitch value.
+function moraCells(reading) {
+  if (Array.isArray(reading)) {
+    return reading.map(entry => {
+      const text = normalizeReading(entry);
+      // Explicit labels such as ["ka", "ri"] still occupy one cell each.
+      return /^[\p{Script=Hiragana}\p{Script=Katakana}ー\p{M}]+$/u.test(text) ? cells(text) : [text];
+    });
+  }
   const moras = [];
-  for (const character of [...String(reading)]) {
-    if (SMALL_KANA.has(character) && moras.length) moras[moras.length - 1] += character;
-    else moras.push(character);
+  for (const cell of cells(normalizeReading(reading))) {
+    if (SMALL_KANA.has(cell[0]) && moras.length) moras.at(-1).push(cell);
+    else moras.push([cell]);
   }
   return moras;
 }
 
+/** Small kana share a mora with the preceding kana. っ and ー keep their own pitch. */
+export function splitMoras(reading) {
+  return moraCells(reading).map(mora => mora.join(""));
+}
+
 export function displayUnitsForReading(reading) {
-  return Array.isArray(reading) ? reading : [...String(reading)];
+  return moraCells(reading).flat();
 }
 
 export function expandPitchForReading(reading, pitch) {
   const values = normalizePitch(pitch);
-  if (Array.isArray(reading)) return { units: reading, pitch: values };
-
-  let moraIndex = -1;
-  const units = [];
-  const expanded = [];
-  for (const character of [...String(reading)]) {
-    if (!SMALL_KANA.has(character) || moraIndex < 0) moraIndex += 1;
-    units.push(character);
-    expanded.push(values[moraIndex]);
+  const moras = moraCells(reading);
+  if (moras.length !== values.length) {
+    throw new RangeError(`reading has ${moras.length} mora(s), but pitch has ${values.length} value(s)`);
   }
-  if (moraIndex + 1 !== values.length || expanded.includes(undefined)) {
-    throw new RangeError(`reading has ${moraIndex + 1} mora(s), but pitch has ${values.length} value(s)`);
-  }
-  return { units, pitch: expanded.join("") };
+  return {
+    units: moras.flat(),
+    pitch: moras.map((mora, index) => values[index].repeat(mora.length)).join("")
+  };
 }
 
 /** Build an LH sequence from standard Japanese dictionary downstep notation. */
@@ -201,11 +220,7 @@ export function pointsForPitch(pitch, tailPitch, geometry) {
 /** Create a Kanshudo-compatible SVG pitch diagram. */
 export function createPitchAccent({ reading, pitch, tailPitch, accent, particle = "", ariaLabel, geometry, lineParams, theme, fontParams } = {}) {
   const graph = resolveGeometry(geometry);
-  const moras = splitMoras(reading);
   const values = normalizePitch(pitch);
-  if (moras.length !== values.length) {
-    throw new RangeError(`reading has ${moras.length} mora(s), but pitch has ${values.length} value(s)`);
-  }
   const visual = expandPitchForReading(reading, values);
   const particleUnits = displayUnitsForReading(particle);
   const wordUnitCount = visual.units.length;
@@ -219,7 +234,7 @@ export function createPitchAccent({ reading, pitch, tailPitch, accent, particle 
     width,
     height: graph.height,
     role: "img",
-    "aria-label": ariaLabel ?? `${moras.join("")}: ${values}`
+    "aria-label": ariaLabel ?? `${visual.units.join("")}: ${values}`
   };
   const style = combineStyles(themeStyle(theme), fontStyle(fontParams));
   if (style) svgAttributes.style = style;

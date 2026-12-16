@@ -5,7 +5,7 @@ A zero-dependency SVG renderer for binary Japanese pitch accent. It recreates th
 - Demo/docs site: https://ganqqwerty.github.io/jp-pitch-accent-visualization-library/
 - Repository: https://github.com/ganqqwerty/jp-pitch-accent-visualization-library
 
-Run `npm run verify`, then `npm run serve` and open `http://localhost:4173/`.
+Run `npm run verify`, then `npm run serve` and open `http://localhost:4173/`. To check SVG layout and CSS in Chromium, run `npx playwright install chromium --only-shell` once, then `npm run test:browser`.
 
 ```js
 import { createPitchAccent } from "./src/pitch-accent.js";
@@ -35,7 +35,11 @@ document.body.append(createPitchAccent({
 }));
 ```
 
-`pitch` contains one L/H value for each mora. `tailPitch` is optional and controls the endpoint immediately after the word. It is how the library precisely represents Kanshudo’s “pitch of the word that comes next” convention.
+`pitch` contains one L/H value for each mora. `tailPitch` controls the pitch just after the word, including any following particle.
+
+Use `{ reading: "きゅう", pitch: "HL" }` or `{ reading: ["きゅ", "う"], pitch: "HL" }`. Both draw three cells. The line stays high across き and ゅ, then drops before う. Each array entry sets one mora boundary. Non-kana labels such as `["ka", "ri"]` keep one cell per entry.
+
+The renderer handles half-width kana, dakuten and handakuten in words and particles. For example, `"ｷﾞｭｳ"` renders like `"ギュウ"`, and `"き\u3099ゅう"` renders like `"ぎゅう"`. Small っ, long vowel marks ー and ん each take their own pitch.
 
 Customization:
 
@@ -57,7 +61,7 @@ Font parameters are implemented as CSS variables. Override them globally when a 
 
 If you change font size significantly, also review `geometry` values such as `height`, `textY`, `labelY`, `highY`, and `lowY`. The default geometry stays Kanshudo-compatible.
 
-The root demo recreates the four reference types and `help.html` provides a searchable 100 example human-verification page, including deliberately arbitrary LH contours. Both pages support light and dark themes.
+The root demo recreates the four reference types. [Browse the examples](https://ganqqwerty.github.io/jp-pitch-accent-visualization-library/help.html) to compare kana inputs, styles and 100 reference and custom patterns in light or dark mode.
 
 ## Package imports
 

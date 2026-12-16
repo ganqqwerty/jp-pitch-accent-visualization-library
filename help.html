@@ -10,10 +10,19 @@
     <header class="site-header"><a href="./index.html">Pitch Accent SVG</a><div class="header-actions"><nav><a href="./index.html">Library demo</a><a href="https://www.kanshudo.com/howto/pitch">Kanshudo reference</a></nav><button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">☾</button></div></header>
     <main>
       <p class="eyebrow">Human verification catalogue</p>
-      <h1>100 pitch-accent examples</h1>
-      <p class="intro">Each card exposes the exact LH data passed to the library. The Japanese examples are transcribed from Kanshudo’s guide; the final set demonstrates that this renderer accepts any binary contour, not only Tokyo patterns.</p>
-      <div class="help-toolbar"><label>Find a word, reading or contour<br /><input id="filter" type="search" placeholder="e.g. はし, LHL, accent 2" /></label><strong id="example-count"></strong></div>
-      <section id="example-grid" class="example-grid" aria-live="polite"></section>
+      <h1>Pitch-accent examples</h1>
+      <p class="intro">Use one L or H per mora. In <span lang="ja">きゅう</span>, the first two kana share a pitch. Enter <code>HL</code> to draw the drop after <span lang="ja">ゅ</span>.</p>
+      <div class="help-toolbar"><label>Find a word, reading or contour<br /><input id="filter" type="search" placeholder="e.g. きゅう, dakuten, LHL, accent 2" /></label><strong id="example-count" role="status"></strong></div>
+      <section id="input-examples">
+        <h2>Kana and layout</h2>
+        <p>Compare sample inputs and the lines they draw. The quoted text shows the original input.</p>
+        <div id="input-grid" class="example-grid"></div>
+      </section>
+      <section id="reference-examples">
+        <h2>Reference words and custom contours</h2>
+        <p>The Japanese examples come from Kanshudo’s guide. The final examples show other LH patterns.</p>
+        <div id="example-grid" class="example-grid"></div>
+      </section>
     </main>
     <script type="module" src="./theme.js"></script>
     <script type="module" src="./examples.js"></script>

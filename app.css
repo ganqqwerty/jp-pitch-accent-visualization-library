@@ -444,6 +444,8 @@ pre {
   font-weight: 700;
 }
 
+.help-toolbar label { width: min(410px, 100%); }
+
 .help-toolbar {
   align-items: end;
   display: flex;
@@ -467,6 +469,14 @@ input {
   gap: 12px;
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
 }
+
+#input-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+}
+
+#reference-examples { margin-top: 36px; }
+.example-card h3 { margin: 0 0 6px; font-size: 1.15rem; }
+.example-card code { font-size: 0.88rem; }
 
 .example-card {
   background: var(--surface);
