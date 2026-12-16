@@ -3,28 +3,108 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pitch Accent Verification Catalogue</title>
+    <title>Pitch accent lab · Typography and examples</title>
     <link rel="stylesheet" href="./app.css" />
+    <link rel="stylesheet" href="./help.css" />
   </head>
   <body>
-    <header class="site-header"><a href="./index.html">Pitch Accent SVG</a><div class="header-actions"><nav><a href="./index.html">Library demo</a><a href="https://www.kanshudo.com/howto/pitch">Kanshudo reference</a></nav><button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">☾</button></div></header>
-    <main>
-      <p class="eyebrow">Human verification catalogue</p>
-      <h1>Pitch-accent examples</h1>
-      <p class="intro">Use one L or H per mora. In <span lang="ja">きゅう</span>, the first two kana share a pitch. Enter <code>HL</code> to draw the drop after <span lang="ja">ゅ</span>.</p>
-      <div class="help-toolbar"><label>Find a word, reading or contour<br /><input id="filter" type="search" placeholder="e.g. きゅう, dakuten, LHL, accent 2" /></label><strong id="example-count" role="status"></strong></div>
-      <section id="input-examples">
-        <h2>Kana and layout</h2>
-        <p>Compare sample inputs and the lines they draw. The quoted text shows the original input.</p>
-        <div id="input-grid" class="example-grid"></div>
+    <header class="site-header">
+      <a class="brand" href="./index.html"><span class="brand-mark"></span>Pitch Accent SVG</a>
+      <div class="header-actions">
+        <nav aria-label="Main"><a href="#lab">Typography</a><a href="#examples">Examples</a><a href="https://github.com/ganqqwerty/jp-pitch-accent-visualization-library">GitHub</a></nav>
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme">☾</button>
+      </div>
+    </header>
+    <main id="lab">
+      <h1>Pitch accent lab</h1>
+      <p class="intro">Compare the fixed grid with your browser’s text measurements. Try <span lang="ja">ｷﾞｭｳ</span> and <span lang="ja">ギュウ</span> to see how the same pitch fits different glyphs.</p>
+      <section class="lab" aria-label="Compare typography">
+        <form id="controls">
+          <label>Sample<select name="sample">
+            <option value="kana">がっきゅう · Small kana</option>
+            <option value="half">ｷﾞｭｳ · Half-width</option>
+            <option value="full">ギュウ · Full-width</option>
+            <option value="loan">ティッシュ · Loanword</option>
+            <option value="latin">kyo · u · Latin</option>
+            <option value="ipa">tɕi · kʲɯː · Phonetics</option>
+            <option value="long">ティーパーティー · Long word</option>
+          </select></label>
+          <label>Typeface<select name="face">
+            <option value="sans">Gothic / Sans</option>
+            <option value="serif">Mincho / Serif</option>
+            <option value="round">Rounded</option>
+            <option value="mono">Monospace</option>
+          </select></label>
+          <label>Weight<select name="weight"><option value="400">Regular</option><option value="700">Bold</option></select></label>
+          <label>Decoration<select name="decoration">
+            <option value="plain">None</option>
+            <option value="under">Underline</option>
+            <option value="outline">Outline</option>
+            <option value="dashed">Dashed pitch</option>
+            <option value="heavy">Thick pitch</option>
+          </select></label>
+          <label>Size <output for="size" id="size-value"></output><input id="size" name="size" type="range" value="18" min="12" max="48" /></label>
+        </form>
+        <div class="comparison">
+          <div>
+            <h2>Fixed cells</h2>
+            <div class="stage" id="fixed"></div>
+            <p id="fixed-stats"></p>
+            <p class="scroll-hint" hidden>Scroll sideways for the full word ↔</p>
+          </div>
+          <div>
+            <h2>Measured cells</h2>
+            <div class="stage" id="measured"></div>
+            <p id="measured-stats"></p>
+            <p class="scroll-hint" hidden>Scroll sideways for the full word ↔</p>
+          </div>
+        </div>
+        <section class="grid-editor" aria-labelledby="grid-title">
+          <div class="grid-heading">
+            <h2 id="grid-title">Fixed grid</h2>
+            <div>
+              <button type="button" id="use-measured">Use measured values</button>
+              <button type="button" id="reset-grid">Reset grid</button>
+            </div>
+          </div>
+          <div id="sliders"></div>
+          <p id="diagnosis" role="status"></p>
+        </section>
+        <div class="lab-actions">
+          <label><input type="checkbox" id="guides" form="controls" /> Show cell boundaries</label>
+          <button type="reset" form="controls">Reset all</button>
+        </div>
+        <details><summary>Show fixed and measured settings</summary>
+          <p>The demo measures the SVG text after the font loads. It adds space around the line and sets <code>geometry</code> on the existing renderer. The library does not do this automatically. Your system may substitute a different font.</p>
+          <p>Use these settings with the same text and font. Measure again if either changes. Text bounds estimate the risk of overlap. They do not include every stroke or decoration.</p>
+          <div class="settings-grid">
+            <div><h3>Fixed cells</h3><pre><code id="fixed-settings"></code></pre></div>
+            <div><h3>Measured cells</h3><pre><code id="settings"></code></pre></div>
+          </div>
+        </details>
+        <details><summary>Choose a layout for your app</summary>
+          <ul>
+            <li><strong>Dictionary entries.</strong> Keep the default 18px type and 24px cells for predictable alignment. Test your Japanese fallback font as well.</li>
+            <li><strong>Study cards.</strong> Increase cell width and diagram height together. Reserve half the stroke width on each outer edge to keep thick lines visible.</li>
+            <li><strong>Latin and phonetic labels.</strong> Pass one array entry per pitch. The widest entry sets every cell here. Variable widths would save space, but require a change to the renderer.</li>
+            <li><strong>Emphasis.</strong> Try bold text first. An underline can resemble a low pitch. Dashes can interrupt a drop.</li>
+            <li><strong>Long phrases.</strong> Scroll horizontally or split at word boundaries. The SVG has one line and cannot wrap between morae.</li>
+          </ul>
+        </details>
       </section>
-      <section id="reference-examples">
-        <h2>Reference words and custom contours</h2>
-        <p>The Japanese examples come from Kanshudo’s guide. The final examples show other LH patterns.</p>
-        <div id="example-grid" class="example-grid"></div>
+      <section id="examples">
+        <h2>Example library</h2>
+        <p>Use one L or H per mora. In <span lang="ja">きゅう</span>, the first two kana share a pitch. <code>HL</code> draws the drop after <span lang="ja">ゅ</span>.</p>
+        <div class="help-toolbar">
+          <label>Search examples<input id="filter" type="search" placeholder="きゅう, dakuten, LHL, accent 2" /></label>
+          <label>Group<select id="group"><option value="">All groups</option></select></label>
+          <strong id="example-count" role="status"></strong>
+        </div>
+        <div id="groups"></div>
+        <p id="empty" hidden>No matching examples. Try a shorter reading or choose all groups.</p>
       </section>
     </main>
     <script type="module" src="./theme.js"></script>
-    <script type="module" src="./examples.js"></script>
+    <script type="module" src="./help.js"></script>
   </body>
 </html>

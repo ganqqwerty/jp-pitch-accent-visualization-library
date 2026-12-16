@@ -70,12 +70,10 @@ test("contracted kana take one pitch but keep two visual cells", () => {
   assert.deepEqual(expandPitchForReading(["ka", "ri"], "LH"), { units: ["ka", "ri"], pitch: "LH" });
 });
 
-test("dakuten, handakuten and half-width kana produce equivalent diagrams", () => {
+test("combining and spacing voicing marks produce equivalent diagrams", () => {
   for (const [reading, expected] of [
     ["き\u3099ゅう", "ぎゅう"], ["き゛ゅう", "ぎゅう"], [["き\u3099ゅ", "う"], "ぎゅう"],
-    ["は\u309aん", "ぱん"], ["は゜ん", "ぱん"], ["ﾊﾟﾝ", "パン"],
-    ["ｷｭｳ", "キュウ"], ["ｷﾞｭｳ", "ギュウ"], [["ｷﾞｭ", "ｳ"], "ギュウ"],
-    ["ｳﾞｧｲ", "ヴァイ"], ["ｷｬｯﾁ", "キャッチ"], ["ｺｰﾋｰ", "コーヒー"]
+    ["は\u309aん", "ぱん"], ["は゜ん", "ぱん"], ["ハﾟン", "パン"], ["キﾞュウ", "ギュウ"]
   ]) {
     const options = fromAccent(expected, 1);
     assert.deepEqual(fromAccent(reading, 1), options);
@@ -88,6 +86,29 @@ test("dakuten, handakuten and half-width kana produce equivalent diagrams", () =
   assert.deepEqual(splitMoras("か\u309a"), ["か\u309a"]);
 });
 
+test("half-width kana keep their glyphs and share the full-width pitch contour", () => {
+  for (const [reading, expected] of [
+    ["ﾊﾟﾝ", ["ﾊﾟ", "ﾝ"]], ["ｷｭｳ", ["ｷｭ", "ｳ"]], ["ｷﾞｭｳ", ["ｷﾞｭ", "ｳ"]],
+    ["ｳﾞｧｲ", ["ｳﾞｧ", "ｲ"]], ["ｷｬｯﾁ", ["ｷｬ", "ｯ", "ﾁ"]], ["ｺｰﾋｰ", ["ｺ", "ｰ", "ﾋ", "ｰ"]],
+    ["ﾐｭｰｼﾞｯｸ", ["ﾐｭ", "ｰ", "ｼﾞ", "ｯ", "ｸ"]], ["ｷﾞゅウ", ["ｷﾞゅ", "ウ"]]
+  ]) {
+    const full = reading.normalize("NFKC");
+    const options = fromAccent(full, 1);
+    for (const input of [reading, expected]) {
+      assert.deepEqual(splitMoras(input), expected);
+      assert.deepEqual(fromAccent(input, 1), options);
+      const visual = expandPitchForReading(input, options.pitch);
+      assert.equal(visual.pitch, expandPitchForReading(full, options.pitch).pitch);
+      assert.equal(visual.units.join(""), reading);
+      const svg = withFakeDocument(() => createPitchAccent({ reading: input, ...options }));
+      assert.deepEqual(svg.children.slice(0, -1).map(node => node.textContent), visual.units);
+      assert.equal(svg.getAttribute("aria-label"), reading + ": " + options.pitch);
+    }
+  }
+  assert.deepEqual(displayUnitsForReading("ｷﾞｭｳ"), ["ｷﾞ", "ｭ", "ｳ"]);
+  assert.deepEqual(displayUnitsForReading("ｷ\u3099ｭｳ"), ["ｷﾞ", "ｭ", "ｳ"]);
+});
+
 test("particles use the same display cells and do not shift the accent label", () => {
   const render = particle => withFakeDocument(() => createPitchAccent({
     reading: "きゅう", pitch: "LH", tailPitch: "L", particle, accent: 2
@@ -96,7 +117,8 @@ test("particles use the same display cells and do not shift the accent label", (
     assert.deepEqual(render(particle), render("が"));
   }
   assert.deepEqual(render(["じゃ"]), render("じゃ"));
-  assert.deepEqual(render("ｶﾞ"), render("ガ"));
+  assert.equal(render("ｶﾞ").children[3].textContent, "ｶﾞ");
+  assert.equal(render("ｶﾞ").getAttribute("width"), render("ガ").getAttribute("width"));
   const svg = render("か\u3099");
   assert.equal(svg.getAttribute("width"), "124");
   assert.equal(svg.children[3].getAttribute("class"), "pitch-particle");

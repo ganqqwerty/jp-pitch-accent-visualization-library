@@ -53,6 +53,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 85px;
 }
 
 body {
@@ -235,6 +236,7 @@ p {
 }
 
 .hero-card {
+  min-width: 0;
   padding: clamp(20px, 4vw, 34px);
 }
 
@@ -254,12 +256,46 @@ p {
   padding: 3px 9px;
 }
 
-.hero-demos {
+.reading-inputs {
   display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   gap: 12px;
 }
 
-.hero-demo-item,
+.reading-inputs label { font-size: .9rem; font-weight: 600; }
+.reading-inputs input { margin-top: 5px; font-size: 1.15rem; }
+#hero-demos {
+  display: flex;
+  align-items: center;
+  min-height: 112px;
+  margin: 16px 0;
+  padding: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border-radius: 12px;
+  overflow-x: auto;
+  overflow-wrap: anywhere;
+}
+#hero-demos svg { flex: none; margin: auto; max-width: none; }
+.presets { display: flex; gap: 6px; flex-wrap: wrap; }
+.presets button {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 9px;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.presets button:hover, .presets [aria-pressed=true] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+.hero-card a { font-weight: 600; }
+.panel-grid > *, .integration-card, .usage-grid > *, .customization-layout > * { min-width: 0; }
+.panel p { overflow-wrap: anywhere; }
+
 .demo-item {
   background: var(--surface-soft);
   border: 1px solid var(--border-soft);
@@ -267,14 +303,8 @@ p {
   padding: 15px;
 }
 
-.hero-demo-item {
-  display: grid;
-  gap: 8px;
-}
-
 .hero-card p,
 .demo-item p,
-.hero-demo-item p,
 .reference-note,
 .usage-notes p,
 .quick-stats span {

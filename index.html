@@ -20,7 +20,8 @@
         <nav aria-label="Primary navigation">
           <a href="#install">Install</a>
           <a href="#usage">Usage</a>
-          <a href="./help.html">Examples</a>
+          <a href="./help.html">Typography lab</a>
+          <a href="./help.html#examples">Examples</a>
           <a href="https://github.com/ganqqwerty/jp-pitch-accent-visualization-library">GitHub</a>
         </nav>
         <button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">☾</button>
@@ -30,36 +31,43 @@
     <main>
       <section class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">Reusable browser library</p>
-          <h1>Kanshudo-shaped pitch accent diagrams from simple LH notation.</h1>
+          <p class="eyebrow">Pitch Accent SVG · v0.1.3</p>
+          <h1>Draw Japanese pitch accent with L and H.</h1>
           <p class="intro">
-            Mark each mora as <code>L</code> or <code>H</code> and render a real SVG diagram with Kanshudo-compatible
-            line geometry. Use the default look for reference material, or tune theme, line and font parameters for
-            your own app.
+            Give each mora a low or high pitch. Add the SVG to a dictionary, lesson or study card.
+            The renderer keeps half-width kana and supports any sequence of rises and drops.
           </p>
           <div class="hero-actions">
             <a class="button button-primary" href="#install">Install from npm</a>
-            <a class="button" href="https://github.com/ganqqwerty/jp-pitch-accent-visualization-library">View GitHub repo</a>
-            <a class="button button-subtle" href="./help.html">Browse examples</a>
+            <a class="button" href="./help.html">Tune the typography</a>
+            <a class="button button-subtle" href="./help.html#examples">132 examples</a>
           </div>
         </div>
-        <aside class="hero-card" aria-label="Live rendered pitch accent examples">
+        <aside class="hero-card" aria-label="Try a pitch pattern">
           <div class="hero-card-topline">
-            <span>Live SVG output</span>
-            <span class="status-pill">No static SVGs</span>
+            <strong>Try a reading</strong>
+            <span class="status-pill" id="mora-count"></span>
           </div>
-          <div id="hero-demos" class="hero-demos"></div>
-          <p>
-            These diagrams are generated on page load by the package API. The input is only kana, LH notation and the
-            optional post-word tail pitch.
-          </p>
+          <div class="reading-inputs">
+            <label>Reading<input id="reading" lang="ja" value="ｷﾞｭｳ" maxlength="48" spellcheck="false" /></label>
+            <label>Pitch<input id="pattern" value="HL" maxlength="48" autocapitalize="characters" spellcheck="false" /></label>
+          </div>
+          <div id="hero-demos" aria-live="polite"></div>
+          <div class="presets" aria-label="Try a sample">
+            <button type="button" lang="ja" data-pattern="HL">ｷﾞｭｳ</button>
+            <button type="button" lang="ja" data-pattern="HL">ギュウ</button>
+            <button type="button" lang="ja" data-pattern="LHLH">がっきゅう</button>
+            <button type="button" lang="ja" data-pattern="HLL">ティッシュ</button>
+          </div>
+          <p>Try both widths. The voicing mark stays with its kana, and small ュ shares the pitch of the preceding kana.</p>
+          <a href="./help.html?sample=half">Compare half-width and full-width kana →</a>
         </aside>
       </section>
 
       <section class="quick-stats" aria-label="Library summary">
         <div>
           <strong>0 dependencies</strong>
-          <span>Plain browser SVG, no renderer lock-in.</span>
+          <span>Creates a native SVG element in your browser.</span>
         </div>
         <div>
           <strong>Typed API</strong>
@@ -76,8 +84,7 @@
           <p class="eyebrow">Installation</p>
           <h2>Install the package and stylesheet</h2>
           <p>
-            Import the SVG factory from the package entrypoint. The stylesheet defines the default Kanshudo-like
-            typography and exposes CSS variables for global personalization.
+            Import the function and the stylesheet once. Use CSS variables to set fonts and colors across your app.
           </p>
         </div>
         <div class="code-stack">
@@ -107,8 +114,8 @@ import "jp-pitch-accent-visualization-library/style.css";</code></pre>
 document.querySelector("#target").append(diagram);</code></pre>
           </div>
           <div class="usage-notes">
-            <p><code>reading</code> is a string or array with one entry per Japanese mora.</p>
-            <p><code>pitch</code> is the contour: one <code>L</code> or <code>H</code> per mora.</p>
+            <p>Pass a kana string or specify the morae yourself, for example <code>["きゅ", "う"]</code>.</p>
+            <p>Use one <code>L</code> or <code>H</code> per mora. In <code>きゅう</code>, <code>HL</code> drops after ゅ.</p>
             <p><code>tailPitch</code> draws the ending after the word, matching Kanshudo’s post-word pitch convention.</p>
             <p><code>accent</code> is optional and renders the grey accent label.</p>
           </div>
@@ -161,8 +168,8 @@ $("#word").pitchAccent({
       </section>
 
       <section class="panel">
-        <p class="eyebrow">Kanshudo source-of-truth patterns</p>
-        <h2>Reference diagrams rendered by the library</h2>
+        <p class="eyebrow">Kanshudo reference</p>
+        <h2>Four common pitch patterns</h2>
         <div id="reference-demos" class="demo-list"></div>
         <p class="reference-note">
           These examples mirror the Kanshudo guide patterns: 平板 じかん (LHH → H), 頭高 てんき (HLL → L),
@@ -182,7 +189,7 @@ $("#word").pitchAccent({
           <div id="custom-demos" class="demo-list compact-demo-list"></div>
           <pre><code>createPitchAccent({
   reading: "こうじょう",
-  pitch: "LHHH",
+  pitch: "LHHL",
   tailPitch: "L",
   theme: "dark",
   lineParams: {
@@ -213,18 +220,17 @@ $("#word").pitchAccent({
 
       <section class="panel panel-grid">
         <div>
-          <p class="eyebrow">Human verification</p>
-          <h2>Compare kana, styles and custom pitch patterns</h2>
+          <p class="eyebrow">Typography lab</p>
+          <h2>Find the right spacing for your font</h2>
           <p>
-            The companion help page displays the exact LH data passed to the renderer. It includes Kanshudo-derived
-            Tokyo patterns plus deliberately arbitrary LH shapes, so reviewers can confirm the renderer is not limited
-            to standard Tokyo accent categories.
+            Start with 24px cells and 18px text. Show the cell boundaries, adjust the grid or use the
+            measurements from your browser. Copy the settings into your own app.
           </p>
         </div>
         <div class="cta-card">
-          <span>Verification catalogue</span>
-          <strong>108 live examples</strong>
-          <a class="button button-primary" href="./help.html">Open help page</a>
+          <strong>132 examples in 8 groups</strong>
+          <a href="./help.html#examples">Browse all examples</a>
+          <a href="./help.html?group=boundaries#examples">See where parsing needs help</a>
         </div>
       </section>
     </main>
@@ -238,6 +244,7 @@ $("#word").pitchAccent({
     <script type="module" src="./theme.js"></script>
     <script type="module">
       import { referenceExamples, renderPitch } from "./examples.js";
+      import { createPitchAccent, splitMoras } from "./src/pitch-accent.js";
 
       function exampleByWord(word) {
         return referenceExamples.find((example) => example.word === word);
@@ -257,14 +264,36 @@ $("#word").pitchAccent({
       }
 
       const heroRoot = document.querySelector("#hero-demos");
-      [
-        ["時間", "Heiban · LHH → H"],
-        ["天気", "Atamadaka · HLL → L"],
-        ["一人", "Nakadaka · LHL → L"]
-      ].forEach(([word, note]) => {
-        const example = exampleByWord(word);
-        appendDemo(heroRoot, example, `${example.word} · ${example.reading}`, note, {}, "hero-demo-item");
+      const readingField = document.querySelector("#reading");
+      const pitchField = document.querySelector("#pattern");
+      const presets = document.querySelectorAll("[data-pattern]");
+      function preview() {
+        const reading = readingField.value.trim();
+        const pitch = pitchField.value.trim().toUpperCase();
+        const moras = splitMoras(reading);
+        const count = moras.length;
+        document.querySelector("#mora-count").textContent = count + (count === 1 ? " mora" : " morae");
+        presets.forEach(button => button.setAttribute("aria-pressed",
+          button.textContent === reading && button.dataset.pattern === pitch));
+        if (!count || pitch.length !== count || /[^LH]/.test(pitch)) {
+          heroRoot.textContent = !count ? "Enter a reading." : "Enter one L or H for each mora in " + moras.join(" · ") + ".";
+          return;
+        }
+        const diagram = createPitchAccent({
+          reading, pitch, fontParams: { fontSize: 30, fontWeight: 600 },
+          geometry: { height: 52, textY: 26, highY: 4, lowY: 48, moraWidth: 42,
+            textX: 21, normalEndInset: 18, transitionEndInset: 21, lineStart: 3 },
+          lineParams: { strokeWidth: 3, stroke: "var(--accent)" }
+        });
+        heroRoot.replaceChildren(diagram);
+      }
+      for (const field of [readingField, pitchField]) field.addEventListener("input", preview);
+      for (const button of presets) button.addEventListener("click", () => {
+        readingField.value = button.textContent;
+        pitchField.value = button.dataset.pattern;
+        preview();
       });
+      preview();
 
       const root = document.querySelector("#reference-demos");
       [

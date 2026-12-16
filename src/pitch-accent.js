@@ -130,9 +130,12 @@ function lineAttributes(lineParams = {}) {
 }
 
 function normalizeReading(text) {
-  // Limit compatibility folding to half-width kana. Preserve other user labels.
+  // NFC composes combining marks without widening half-width kana.
   return String(text)
-    .replace(/[\uFF66-\uFF9F]+/gu, kana => kana.normalize("NFKC"))
+    .replace(/([\uFF66-\uFF9D])[\u3099゛]/gu, "$1ﾞ")
+    .replace(/([\uFF66-\uFF9D])[\u309A゜]/gu, "$1ﾟ")
+    .replace(/([ぁ-ゖァ-ヺ])ﾞ/gu, "$1\u3099")
+    .replace(/([ぁ-ゖァ-ヺ])ﾟ/gu, "$1\u309A")
     .replace(/([\p{Script=Hiragana}\p{Script=Katakana}])([゛゜])/gu,
       (_, kana, mark) => kana + (mark === "゛" ? "\u3099" : "\u309A"))
     .normalize("NFC");
@@ -140,7 +143,7 @@ function normalizeReading(text) {
 
 // Keep combining marks with their base even when Unicode has no composed form.
 function cells(text) {
-  return text.match(/\P{M}\p{M}*|\p{M}+/gu) ?? [];
+  return text.match(/[\uFF66-\uFF9D][ﾞﾟ]?\p{M}*|\P{M}\p{M}*|\p{M}+/gu) ?? [];
 }
 
 // Each inner array holds the display cells that share one pitch value.
@@ -149,12 +152,13 @@ function moraCells(reading) {
     return reading.map(entry => {
       const text = normalizeReading(entry);
       // Explicit labels such as ["ka", "ri"] still occupy one cell each.
-      return /^[\p{Script=Hiragana}\p{Script=Katakana}ー\p{M}]+$/u.test(text) ? cells(text) : [text];
+      return /^[\p{Script=Hiragana}\p{Script=Katakana}ーｰﾞﾟ\p{M}]+$/u.test(text) ? cells(text) : [text];
     });
   }
   const moras = [];
   for (const cell of cells(normalizeReading(reading))) {
-    if (SMALL_KANA.has(cell[0]) && moras.length) moras.at(-1).push(cell);
+    // Fold only for classification. Keep the original glyphs in the cell.
+    if (SMALL_KANA.has(cell[0].normalize("NFKC")) && moras.length) moras.at(-1).push(cell);
     else moras.push([cell]);
   }
   return moras;

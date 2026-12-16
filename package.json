@@ -1,6 +1,6 @@
 {
   "name": "jp-pitch-accent-visualization-library",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Kanshudo-style Japanese pitch accent SVG renderer with LH notation, themes, and TypeScript support.",
   "homepage": "https://ganqqwerty.github.io/jp-pitch-accent-visualization-library/",
   "license": "MIT",
